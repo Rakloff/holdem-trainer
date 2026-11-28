@@ -43,8 +43,8 @@ export const theorySections: TheorySection[] = [
   },
   {
     id: 'outs', titleRu: 'Ауты и дро', titleEn: 'Outs and draws',
-    bodyRu: 'Аут — неизвестная карта, способная дать вам нужную комбинацию. На флопе известно 5 карт и остаётся 47 неизвестных; на тёрне известно 6 и остаётся 46. Девять аутов на флеш дают 9/47 ≈ 19,1% на следующую карту флопа и 9/46 ≈ 19,6% на ривер с тёрна. Сбор комбинации не гарантирует победу.',
-    bodyEn: 'An out is an unseen card that completes the target hand. Five cards are known on the flop, leaving 47 unseen; six are known on the turn, leaving 46. Nine flush outs give 9/47 ≈ 19.1% on the next flop card and 9/46 ≈ 19.6% from turn to river. Completing a hand does not guarantee victory.',
+    bodyRu: 'Аут — неизвестная карта, способная дать вам нужную комбинацию. На флопе известно 5 карт и остаётся 47 неизвестных; на тёрне известно 6 и остаётся 46. Быстрая оценка на одну карту: ауты × 2. Например, 9 × 2 ≈ 18%, а точно на тёрне 9/46 ≈ 19,6%. Если с флопа гарантированно откроются обе карты без новой платы, используйте ауты × 4: 9 × 4 ≈ 36%, точно около 35%. Сбор комбинации не гарантирует победу.',
+    bodyEn: 'An out is an unseen card that completes the target hand. Five cards are known on the flop, leaving 47 unseen; six are known on the turn, leaving 46. Quick one-card estimate: outs × 2. For example, 9 × 2 ≈ 18%, while the exact turn chance is 9/46 ≈ 19.6%. If both remaining cards are guaranteed from the flop at no extra cost, use outs × 4: 9 × 4 ≈ 36%, versus about 35% exactly. Making a hand does not guarantee victory.',
     terms: [
       { ru: 'Аут', en: 'Out', definitionRu: 'Карта, которая может улучшить вашу руку до нужной комбинации.', definitionEn: 'A card that may improve your hand to the target combination.' },
       { ru: 'Гатшот', en: 'Gutshot', definitionRu: 'Недостающая карта находится внутри стритовой последовательности; обычно четыре аута.', definitionEn: 'A missing rank inside a straight sequence; usually four outs.' },
@@ -64,8 +64,8 @@ export const theorySections: TheorySection[] = [
   },
   {
     id: 'pot-odds', titleRu: 'Шансы банка', titleEn: 'Pot odds',
-    bodyRu: 'Если в банке после ставки соперника 150, а колл стоит 50, после колла будет 200. Минимальная доля банка для безубыточного колла — 50/200 = 25%. На флопе один колл обычно покупает только следующую карту: возможность увидеть ривер бесплатно не гарантирована.',
-    bodyEn: 'If the current pot after villain’s bet is 150 and a call costs 50, the final pot will be 200. Break-even pot share is 50/200 = 25%. On the flop, a call usually buys only the next card: a free river is not guaranteed.',
+    bodyRu: 'Быстрый способ: сравните текущий банк после ставки с ценой колла. Банк 150 и колл 50 дают 3:1 — нужно выигрывать один раз из четырёх, то есть 25%. Точная формула: 50/(150+50) = 25%. Если соперник ставит половину банка, порог колла 25%; если целый банк — 33,3%. На флопе один колл обычно покупает только следующую карту: ривер бесплатно не гарантирован.',
+    bodyEn: 'Quick method: compare the current pot after the bet with the call cost. A pot of 150 and a call of 50 give 3:1 odds: one win in four, or 25%, is needed. Exact formula: 50/(150+50) = 25%. A half-pot bet needs 25% to call; a pot-sized bet needs 33.3%. On the flop, one call usually buys only the next card: a free river is not guaranteed.',
     terms: [
       { ru: 'Шансы банка', en: 'Pot odds', definitionRu: 'Сравнение цены колла с итоговым размером банка.', definitionEn: 'The price of a call compared with the final pot.' },
       { ru: 'Порог колла', en: 'Calling threshold', definitionRu: 'Минимальная ожидаемая доля банка: цена колла / банк после колла.', definitionEn: 'Minimum expected pot share: call cost / pot after calling.' },

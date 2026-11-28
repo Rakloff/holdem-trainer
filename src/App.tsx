@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Language, Mode, Scenario, Topic } from './types';
 import { advancedRangeProfiles, scenarios } from './data/scenarios';
 import { theorySections } from './data/theory';
+import { shortcuts } from './data/shortcuts';
 import type { EquityResult } from './lib/poker';
 import type { EquityWorkerRequest, EquityWorkerResponse } from './lib/equity.worker';
 
@@ -43,6 +44,7 @@ const words = {
     explorer: 'Проверить против другого числа игроков', opponents: 'Соперников', calculating: 'Считаем...',
     equityLabel: 'Доля банка', outrightWin: 'Победа без делёжки', explorerNote: 'Оценка против случайных карт соперников. Их реальные диапазоны могут заметно изменить результат.',
     rangeModel: 'Модель соперников', randomModel: 'Случайные карты', sameRange: 'Один и тот же учебный диапазон задан каждому сопернику.', calcError: 'Не удалось рассчитать эту модель.',
+    fullMethod: 'Подробный расчёт', shortMethod: 'Быстрый способ', shortcutCaveat: 'Когда способ не подходит',
   },
   en: {
     brand: 'RIVER', kicker: 'POKER TRAINER', home: 'Home', practice: 'Practice', theory: 'Theory',
@@ -74,6 +76,7 @@ const words = {
     explorer: 'Try a different number of opponents', opponents: 'Opponents', calculating: 'Calculating...',
     equityLabel: 'Pot share', outrightWin: 'Outright win', explorerNote: 'Estimate against random opponent cards. Real hand ranges may change the result substantially.',
     rangeModel: 'Opponent model', randomModel: 'Random cards', sameRange: 'The same teaching range is assigned to each opponent.', calcError: 'Could not calculate this model.',
+    fullMethod: 'Full calculation', shortMethod: 'Quick method', shortcutCaveat: 'When it may fail',
   },
 } as const;
 
@@ -140,6 +143,7 @@ function App() {
   const [equityError, setEquityError] = useState(false);
   const [rangeProfileId, setRangeProfileId] = useState('random');
   const t = words[language];
+  const shortcut = shortcuts[scenario.id];
   const selectedRange = mode === 'advanced' ? advancedRangeProfiles.find((profile) => profile.id === rangeProfileId && profile.id !== 'river-value') : undefined;
 
   useEffect(() => {
@@ -302,7 +306,17 @@ function App() {
           <div className="action-box"><span className="action-label">{t.action}</span><p>{localized(scenario.actionRu, scenario.actionEn, language)}</p>{(scenario.opponentRangeRu || scenario.opponentRangeEn) && <div className="range-note"><strong>{t.range}</strong><span>{localized(scenario.opponentRangeRu ?? '', scenario.opponentRangeEn ?? '', language)}</span></div>}</div>
         </div>
         <div className="question-column"><div className="question-card"><div className="question-header"><span className="question-icon">?</span><span>{t.question}</span><span className="question-street">{t.streets[scenario.street]}</span></div><h2>{localized(scenario.questionRu, scenario.questionEn, language)}</h2><div className="choice-list">{scenario.choices.map((choice) => { const correct = scenario.correctIds.includes(choice.id); const chosen = selected === choice.id; return <button key={choice.id} className={`choice ${revealed && correct ? 'choice-correct' : ''} ${revealed && chosen && !correct ? 'choice-incorrect' : ''}`} disabled={revealed} onClick={() => answer(choice.id)}><span className="choice-radio">{revealed && correct ? '✓' : revealed && chosen ? '×' : ''}</span><span>{localized(choice.ru, choice.en, language)}</span></button>; })}</div>{!revealed && <button className="unknown-button" onClick={() => answer(null)}>{t.unknown}</button>}</div>
-          {revealed && <div className={`feedback-panel feedback-${currentOutcome}`} role="status"><div className="feedback-heading"><span className="feedback-symbol">{currentOutcome === 'correct' ? '✓' : currentOutcome === 'incorrect' ? '×' : '✦'}</span><strong>{currentOutcome === 'correct' ? t.correct : currentOutcome === 'incorrect' ? t.incorrect : t.skipped}</strong></div><p>{localized(scenario.summaryRu, scenario.summaryEn, language)}</p><div className="answer-line"><span>{t.answer}</span><strong>{scenario.choices.filter((choice) => scenario.correctIds.includes(choice.id)).map((choice) => localized(choice.ru, choice.en, language)).join(' / ')}</strong></div><button className="details-toggle" onClick={() => setShowDetails((value) => !value)}>{showDetails ? t.hideDetails : t.details}<span>{showDetails ? '−' : '+'}</span></button>{showDetails && <div className="explanation"><ol>{(language === 'ru' ? scenario.stepsRu : scenario.stepsEn).map((step, index) => <li key={index}>{step}</li>)}</ol>{scenario.formula && <div className="formula-box"><span>{t.formula}</span><code>{scenario.formula}</code></div>}{(scenario.noteRu || scenario.noteEn) && <div className="explanation-note"><strong>{t.note}</strong><p>{localized(scenario.noteRu ?? '', scenario.noteEn ?? '', language)}</p></div>}</div>}<div className="feedback-actions"><button className="button button-primary" onClick={next}>{session.kind === 'quick' && remaining <= 0 ? t.summaryTitle : t.next}</button><button className="text-button" onClick={() => openTheory()}>{t.theory}</button></div></div>}
+          {revealed && <div className={`feedback-panel feedback-${currentOutcome}`} role="status">
+            <div className="feedback-heading"><span className="feedback-symbol">{currentOutcome === 'correct' ? '✓' : currentOutcome === 'incorrect' ? '×' : '✦'}</span><strong>{currentOutcome === 'correct' ? t.correct : currentOutcome === 'incorrect' ? t.incorrect : t.skipped}</strong></div>
+            <p>{localized(scenario.summaryRu, scenario.summaryEn, language)}</p>
+            <div className="answer-line"><span>{t.answer}</span><strong>{scenario.choices.filter((choice) => scenario.correctIds.includes(choice.id)).map((choice) => localized(choice.ru, choice.en, language)).join(' / ')}</strong></div>
+            <button className="details-toggle" onClick={() => setShowDetails((value) => !value)}>{showDetails ? t.hideDetails : t.details}<span>{showDetails ? '−' : '+'}</span></button>
+            {showDetails && <div className={`solution-grid ${shortcut ? 'has-shortcut' : ''}`}>
+              <div className="explanation"><h3>{t.fullMethod}</h3><ol>{(language === 'ru' ? scenario.stepsRu : scenario.stepsEn).map((step, index) => <li key={index}>{step}</li>)}</ol>{scenario.formula && <div className="formula-box"><span>{t.formula}</span><code>{scenario.formula}</code></div>}{(scenario.noteRu || scenario.noteEn) && <div className="explanation-note"><strong>{t.note}</strong><p>{localized(scenario.noteRu ?? '', scenario.noteEn ?? '', language)}</p></div>}</div>
+              {shortcut && <aside className="shortcut-panel"><span className="shortcut-kicker">✦ {t.shortMethod}</span><p>{localized(shortcut.methodRu, shortcut.methodEn, language)}</p>{shortcut.formula && <div className="shortcut-formula"><span>{t.formula}</span><code>{shortcut.formula}</code></div>}<div className="shortcut-caveat"><strong>{t.shortcutCaveat}</strong><p>{localized(shortcut.caveatRu, shortcut.caveatEn, language)}</p></div></aside>}
+            </div>}
+            <div className="feedback-actions"><button className="button button-primary" onClick={next}>{session.kind === 'quick' && remaining <= 0 ? t.summaryTitle : t.next}</button><button className="text-button" onClick={() => openTheory()}>{t.theory}</button></div>
+          </div>}
           {revealed && <div className="equity-explorer">
             <div className="explorer-heading"><span className="question-icon">%</span><strong>{t.explorer}</strong></div>
             {mode === 'advanced' && <label className="range-selector">
